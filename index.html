@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yaadannoo - Notetaking App</title>
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAABKElEQVRYw+2W4RHCMAxGv3QD2AA2gA1gg2YD2AA2gA1gg5oN2KBsABvABtA39C5p0157F3LcH39J3qdf4jiO98HgOQd8AhegA96AJ+B1MLgDnoEL8GkC30zgCHwCZ+AN+AG6weAKnIArcG4Cf5nACXgH3oE34GsweAeegCfgCfgcDF6AFfAIXIAzsG4CJ2AFrIE1sGoCZ2ANrIEV8NUEzsAaeAHOwKoJnIE1sAZWwFdTeAX2wAE4AvsmcAAOwAHYA4cm8A3sgC2wA3bAvgkcgB2wBTbAvgmcgC3wDeyATRN4B76AT+AD2DaBDfABfAIfwLYJbIEtsAU2wLYJbIEtsAU2wLYJ/AO9Nf8AXFZ0Bm7NqyoAAAAASUVORK5CYII=">
+    
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic&display=swap" rel="stylesheet">
+    
+    <!-- External Libraries CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.0/dist/css/shepherd.css"/>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="editor-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div id="search-tour-target" class="search-box">
+                    <i data-feather="search"></i>
+                    <input id="search-input" type="text" placeholder="Search notes...">
+                </div>
+            </div>
+            <nav id="doc-list" class="doc-list"></nav>
+            <div class="sidebar-footer">
+                <button id="sync-btn" class="sync-button" title="Enable Cloud Sync">
+                    <i data-feather="refresh-cw"></i>
+                    <span>Enable syncing</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Toolbar -->
+            <header class="main-header">
+                <span class="editor-title">Yaadannoo</span>
+                
+                <!-- Creation Tools -->
+                <div class="button-group" id="creation-tools-group">
+                    <button id="create-btn" class="tool-button create-button" title="Create a new note">
+                        <i data-feather="plus"></i><span>Create</span>
+                    </button>
+                </div>
+                
+                <!-- History Tools -->
+                <div class="button-group" id="history-tools-group">
+                    <button class="tool-button" title="Undo (Ctrl+Z)" data-action="undo">
+                        <i data-feather="rotate-ccw"></i>
+                    </button>
+                    <button class="tool-button" title="Redo (Ctrl+Y)" data-action="redo">
+                        <i data-feather="rotate-cw"></i>
+                    </button>
+                </div>
+                
+                <!-- AI Tools -->
+                <div class="button-group" id="ai-tools-group">
+                    <button class="tool-button" title="Fix spelling and grammar on selected text" data-action="fix">
+                        <i data-feather="tool"></i><span>Fix</span>
+                    </button>
+                    <button class="tool-button" title="Translate selected text" data-action="translate">
+                        <i data-feather="globe"></i><span>Translate</span>
+                    </button>
+                    <button class="tool-button" title="Improve selected text" data-action="improve">
+                        <i data-feather="star"></i><span>Improve</span>
+                    </button>
+                    <button id="tts-btn" class="tool-button tts-button" title="Read Aloud (Ctrl+R)">
+                        <i data-feather="volume-2"></i><span>Read Aloud</span>
+                    </button>
+                </div>
+                
+                <!-- File Tools -->
+                <div class="toolbar-right button-group" id="file-tools-group">
+                    <button class="tool-button" title="Copy all text to clipboard" data-action="copy">
+                        <i data-feather="copy"></i><span>Copy</span>
+                    </button>
+                    <button class="tool-button" title="Save changes (auto-saves)" data-action="save">
+                        <i data-feather="save"></i>
+                    </button>
+                    <button id="help-btn" class="tool-button" title="Start Tour">
+                        <i data-feather="help-circle"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Editor Body -->
+            <div class="editor-body">
+                <div id="editor-area" contenteditable="true"></div>
+                
+                <!-- Floating Formatting Toolbar -->
+                <div id="floating-toolbar">
+                    <!-- Text Style Dropdown -->
+                    <div class="dropdown text-style-dropdown">
+                        <button class="dropdown-toggle" id="text-style-btn">
+                            <span id="current-style-label">Text</span>
+                            <i data-feather="chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu" id="text-style-menu">
+                            <div class="dropdown-item" data-format="formatBlock" data-value="H1">
+                                <span>Header</span>
+                            </div>
+                            <div class="dropdown-item" data-format="formatBlock" data-value="H2">
+                                <span>Title</span>
+                            </div>
+                            <div class="dropdown-item" data-format="formatBlock" data-value="H3">
+                                <span>Subtitle</span>
+                            </div>
+                            <div class="dropdown-item" data-format="formatBlock" data-value="P">
+                                <span>Body</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="toolbar-separator"></div>
+                    
+                    <!-- Basic Formatting -->
+                    <button class="toolbar-btn" data-format="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+                    <button class="toolbar-btn" data-format="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+                    <button class="toolbar-btn" data-format="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+                    
+                    <div class="toolbar-separator"></div>
+                    
+                    <!-- More Options Dropdown -->
+                    <div class="dropdown more-options-dropdown">
+                        <button class="toolbar-btn dropdown-toggle" id="more-options-btn" title="More options">
+                            <i data-feather="more-horizontal"></i>
+                        </button>
+                        <div class="dropdown-menu" id="more-options-menu">
+                            <div class="dropdown-item" data-format="strikeThrough">
+                                <span>Strikethrough</span>
+                            </div>
+                            <div class="dropdown-item" data-format="formatBlock" data-value="blockquote">
+                                <span>Blockquote</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Prompt Footer -->
+            <footer class="editor-footer">
+                <input type="text" id="prompt-input" placeholder="Ask AI to write, edit, or generate...">
+                <button id="send-prompt-btn" class="send-button" title="Send prompt">
+                    <i data-feather="arrow-right"></i>
+                </button>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- External Libraries JS -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.0/dist/js/shepherd.min.js"></script>
+    
+    <!-- Custom Script -->
+    <script src="app.js"></script>
+</body>
+</html>
